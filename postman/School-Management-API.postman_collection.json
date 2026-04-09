@@ -1,0 +1,51 @@
+{
+  "info": {
+    "name": "School Management API",
+    "description": "Add schools and list them sorted by distance from a reference point.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health",
+        "description": "**Expected (200):** `{ \"ok\": true }`"
+      }
+    },
+    {
+      "name": "Add School",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Riverside High\",\n  \"address\": \"100 River Rd, Springfield\",\n  \"latitude\": 40.7128,\n  \"longitude\": -74.0060\n}"
+        },
+        "url": "{{baseUrl}}/addSchool",
+        "description": "**Body (JSON):** `name`, `address`, `latitude`, `longitude` (required).\n\n**Expected (201):**\n```json\n{\n  \"message\": \"School created\",\n  \"school\": {\n    \"id\": 1,\n    \"name\": \"Riverside High\",\n    \"address\": \"100 River Rd, Springfield\",\n    \"latitude\": 40.7128,\n    \"longitude\": -74.006\n  }\n}\n```\n\n**Expected (400):** validation errors with `details` array."
+      }
+    },
+    {
+      "name": "List Schools (by proximity)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/listSchools?latitude=40.73061&longitude=-73.935242",
+        "description": "**Query:** `latitude`, `longitude` (required).\n\n**Expected (200):**\n```json\n{\n  \"count\": 2,\n  \"schools\": [\n    {\n      \"id\": 1,\n      \"name\": \"...\",\n      \"address\": \"...\",\n      \"latitude\": 40.71,\n      \"longitude\": -74.006,\n      \"distance_km\": 2.145\n    }\n  ]\n}\n```\nSchools are ordered nearest first. `distance_km` is great-circle distance (Haversine).\n\n**Expected (400):** missing or invalid query params."
+      }
+    }
+  ]
+}
